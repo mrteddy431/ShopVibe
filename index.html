@@ -394,17 +394,34 @@
 
         /* Push content up so it's not hidden behind bottom nav */
         body{padding-bottom:70px}
-        .wa-float{bottom:80px}
 
         /* Hide bottom nav on desktop */
         @media(min-width:769px){
             .mobile-nav{display:none!important}
             body{padding-bottom:0}
-            .wa-float{bottom:20px}
         }
 
+        /* === CATEGORY OVERLAY === */
+        .cat-overlay{position:fixed;inset:0;background:var(--bg);z-index:1997;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;overflow-y:auto;padding-bottom:80px}
+        .cat-overlay.open{opacity:1;visibility:visible}
+        .cat-overlay .cat-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:2}
+        .cat-overlay .cat-head h2{font-size:20px;font-weight:800}
+        .cat-overlay .cat-close{background:none;font-size:24px;color:var(--text3)}
+        .cat-overlay .cat-body{display:flex;max-width:600px;margin:0 auto}
+        .cat-sidebar-list{width:120px;flex-shrink:0;border-right:1px solid var(--border);background:var(--card-bg2);padding:8px 0}
+        .cat-sidebar-list .cs-item2{padding:12px 10px;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;border-left:3px solid transparent;transition:all .15s}
+        .cat-sidebar-list .cs-item2.active{background:var(--card);color:var(--green);border-left-color:var(--green)}
+        .cat-products{flex:1;padding:12px}
+        .cat-products .cp-title{font-size:16px;font-weight:700;margin-bottom:12px;padding:4px 8px}
+        .cat-products .cp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+        .cat-products .cp-item{text-align:center;cursor:pointer;padding:8px 4px;border-radius:8px;transition:background .15s}
+        .cat-products .cp-item:hover{background:var(--card-bg2)}
+        .cat-products .cp-item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;margin-bottom:6px;background:var(--card-bg2)}
+        .cat-products .cp-item span{font-size:11px;color:var(--text2);line-height:1.3;display:block}
+
         /* === WA FLOAT === */
-        .wa-float{position:fixed;bottom:20px;right:20px;z-index:1999;display:flex;align-items:center;gap:8px}
+        .wa-float{position:fixed;bottom:20px;left:20px;z-index:1999;display:flex;align-items:center;gap:8px}
+        @media(max-width:768px){.wa-float{bottom:80px;left:16px}}
         .wa-label{background:var(--card);color:#333;padding:7px 12px;border-radius:6px;font-size:12px;font-weight:600;box-shadow:0 3px 12px rgba(0,0,0,.1);opacity:0;transform:translateX(8px);transition:opacity .3s,transform .3s;pointer-events:none}
         .wa-float:hover .wa-label{opacity:1;transform:translateX(0)}
         .wa-btn-f{width:52px;height:52px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(37,211,102,.3);transition:transform .2s}
@@ -704,16 +721,28 @@
     </div>
 </div>
 
+<!-- CATEGORY OVERLAY -->
+<div class="cat-overlay" id="catOverlay">
+    <div class="cat-head"><h2>Shop by Category</h2><button class="cat-close" onclick="closeCatOverlay()">✕</button></div>
+    <div class="cat-body">
+        <div class="cat-sidebar-list" id="catSidebarList"></div>
+        <div class="cat-products">
+            <div class="cp-title" id="cpTitle">Featured</div>
+            <div class="cp-grid" id="cpGrid">Loading...</div>
+        </div>
+    </div>
+</div>
+
 <!-- MOBILE BOTTOM NAV -->
 <div class="mobile-nav" id="mobileNav">
     <a href="index.html" class="mn-item active" id="mnHome">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15.75a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-4.5a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg>
         <span>Home</span>
     </a>
-    <a href="#products" class="mn-item" onclick="document.querySelector('.subnav-inner').scrollIntoView({behavior:'smooth'})">
+    <div class="mn-item" onclick="openCatOverlay()" style="cursor:pointer">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
         <span>Categories</span>
-    </a>
+    </div>
     <a href="#" class="mn-item" id="mnYou" onclick="handleYouTap(event)">
         <div class="mn-icon-wrap">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
@@ -1069,6 +1098,67 @@
 
     // Auto-fill checkout
     var _oc=openCheckout;openCheckout=function(){_oc();if(currentUser){var ns=currentUser.name.split(' ');document.getElementById('coFirstName').value=ns[0]||'';document.getElementById('coLastName').value=ns.slice(1).join(' ')||'';document.getElementById('coEmail').value=currentUser.email||'';document.getElementById('coPhone').value=currentUser.phone||''}};
+
+    // ===== CATEGORY OVERLAY =====
+    var catGroups = [
+        {name:"Women's Clothing", cats:["womens-dresses","tops"], icon:"👗"},
+        {name:"Women's Shoes", cats:["womens-shoes"], icon:"👠"},
+        {name:"Women's Bags", cats:["womens-bags"], icon:"👜"},
+        {name:"Jewellery", cats:["womens-jewellery"], icon:"💍"},
+        {name:"Men's Clothing", cats:["mens-shirts"], icon:"👔"},
+        {name:"Men's Shoes", cats:["mens-shoes"], icon:"👟"},
+        {name:"Watches", cats:["mens-watches","womens-watches"], icon:"⌚"},
+        {name:"Phones", cats:["smartphones"], icon:"📱"},
+        {name:"Phone Accessories", cats:["mobile-accessories"], icon:"🎧"},
+        {name:"Laptops & Tablets", cats:["laptops","tablets"], icon:"💻"},
+        {name:"Beauty", cats:["beauty"], icon:"💄"},
+        {name:"Skincare", cats:["skin-care"], icon:"🧴"},
+        {name:"Fragrances", cats:["fragrances"], icon:"🌸"},
+        {name:"Furniture", cats:["furniture"], icon:"🛋️"},
+        {name:"Home Decor", cats:["home-decoration"], icon:"🏠"},
+        {name:"Kitchen", cats:["kitchen-accessories"], icon:"🍳"},
+        {name:"Sports", cats:["sports-accessories"], icon:"⚽"},
+        {name:"Sunglasses", cats:["sunglasses"], icon:"🕶️"},
+        {name:"Groceries", cats:["groceries"], icon:"🥑"}
+    ];
+    var catOverlayLoaded = false;
+
+    function openCatOverlay(){
+        document.getElementById('catOverlay').classList.add('open');
+        if(!catOverlayLoaded){ buildCatSidebar(); catOverlayLoaded=true; }
+    }
+    function closeCatOverlay(){ document.getElementById('catOverlay').classList.remove('open'); }
+
+    function buildCatSidebar(){
+        var sidebar = document.getElementById('catSidebarList');
+        sidebar.innerHTML = catGroups.map(function(g,i){
+            return '<div class="cs-item2 '+(i===0?'active':'')+'" onclick="selectCatGroup('+i+',this)">'+g.name+'</div>';
+        }).join('');
+        selectCatGroup(0, sidebar.querySelector('.cs-item2'));
+    }
+
+    function selectCatGroup(index, el){
+        document.querySelectorAll('.cs-item2').forEach(function(x){x.classList.remove('active')});
+        el.classList.add('active');
+        var group = catGroups[index];
+        document.getElementById('cpTitle').textContent = group.icon + ' ' + group.name;
+        document.getElementById('cpGrid').innerHTML = '<div style="padding:20px;text-align:center;color:var(--text3);grid-column:1/-1">Loading...</div>';
+
+        var allItems = [];
+        var loaded = 0;
+        group.cats.forEach(function(cat){
+            fetch('https://dummyjson.com/products/category/'+cat+'?limit=9&select=id,title,thumbnail')
+            .then(function(r){return r.json()})
+            .then(function(data){ data.products.forEach(function(p){allItems.push(p)}); loaded++; if(loaded===group.cats.length) renderCatProducts(allItems); })
+            .catch(function(){ loaded++; if(loaded===group.cats.length) renderCatProducts(allItems); });
+        });
+    }
+
+    function renderCatProducts(items){
+        document.getElementById('cpGrid').innerHTML = items.slice(0,9).map(function(p){
+            return '<div class="cp-item" onclick="closeCatOverlay();window.location=\'product.html?id='+p.id+'\'"><img src="'+p.thumbnail+'" alt="'+p.title+'" onerror="this.style.background=\'var(--card-bg2)\'"><span>'+p.title+'</span></div>';
+        }).join('') || '<div style="padding:20px;text-align:center;color:var(--text3);grid-column:1/-1">No products found</div>';
+    }
 
     // ===== MOBILE NAV =====
     function handleYouTap(e){
