@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile — ShopVibe</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta name="theme-color" content="#0a1f12">
+    <style>
+        :root{--bg:#f5f6f5;--card:#fff;--text:#0f1111;--text2:#555;--text3:#888;--border:#e5e9e5;--input-bg:#fff;--input-border:#d5d9d5;--green:#2d8a4e;--green-light:#eaf5ee;--orange:#e47911}
+        [data-theme="dark"]{--bg:#121212;--card:#1e1e1e;--text:#e0e0e0;--text2:#aaa;--text3:#777;--border:#333;--input-bg:#2a2a2a;--input-border:#444;--green-light:rgba(45,138,78,.12)}
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--text);background:var(--bg);line-height:1.5;transition:background .3s,color .3s}
+        a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;outline:none;font-family:inherit}
+
+        .header{background:#0a1f12;padding:14px 16px}
+        .header-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+        .logo{font-size:22px;font-weight:800;color:#fff;letter-spacing:-1px}.logo span{color:#3dae6f}
+        .h-links{display:flex;gap:14px}
+        .h-links a{color:#c8d9cf;font-size:13px;font-weight:600}.h-links a:hover{color:#3dae6f}
+
+        .page-wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+        .page-title{font-size:26px;font-weight:800;margin-bottom:6px}
+        .page-sub{font-size:14px;color:var(--text3);margin-bottom:28px}
+
+        .profile-grid{display:grid;grid-template-columns:280px 1fr;gap:24px}
+        @media(max-width:768px){.profile-grid{grid-template-columns:1fr}}
+
+        /* Sidebar */
+        .profile-sidebar{background:var(--card);border-radius:12px;padding:28px 24px;text-align:center;border:1px solid var(--border);align-self:start}
+        .avatar-big{width:80px;height:80px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;font-weight:800;margin:0 auto 14px}
+        .profile-sidebar h3{font-size:18px;font-weight:700;margin-bottom:2px}
+        .profile-sidebar .email{font-size:13px;color:var(--text3);margin-bottom:4px}
+        .profile-sidebar .joined{font-size:12px;color:var(--text3)}
+        .sidebar-nav{margin-top:20px;border-top:1px solid var(--border);padding-top:16px;text-align:left}
+        .sidebar-nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:14px;font-weight:500;color:var(--text2);border-radius:6px;transition:background .15s;margin-bottom:2px}
+        .sidebar-nav a:hover,.sidebar-nav a.active{background:var(--green-light);color:var(--green)}
+        .sidebar-nav a svg{width:18px;height:18px;flex-shrink:0}
+        .sidebar-nav .logout{color:#c0392b;margin-top:8px;border-top:1px solid var(--border);padding-top:10px}
+        .sidebar-nav .logout:hover{background:#fdf2f2}
+
+        /* Main content */
+        .profile-main{background:var(--card);border-radius:12px;padding:28px;border:1px solid var(--border)}
+        .section-title{font-size:18px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+        .section-title svg{width:20px;height:20px;color:var(--green)}
+
+        .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+        @media(max-width:500px){.form-grid{grid-template-columns:1fr}}
+        .form-grid.full{grid-template-columns:1fr}
+        .field{margin-bottom:0}
+        .field label{display:block;font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;margin-bottom:5px}
+        .field input,.field select{width:100%;padding:11px 14px;border:1.5px solid var(--input-border);border-radius:8px;font-size:14px;font-family:inherit;outline:none;background:var(--input-bg);color:var(--text);transition:border-color .15s}
+        .field input:focus,.field select:focus{border-color:var(--green)}
+        .field input:disabled{opacity:.6;cursor:not-allowed}
+
+        .save-btn{padding:12px 32px;background:var(--orange);color:#fff;border-radius:20px;font-size:14px;font-weight:700;margin-top:20px;transition:background .2s}
+        .save-btn:hover{background:#c66a0e}
+        .save-msg{font-size:13px;color:var(--green);margin-top:10px;display:none}
+
+        .divider{height:1px;background:var(--border);margin:24px 0}
+
+        .danger-zone{margin-top:10px}
+        .danger-zone h4{font-size:14px;font-weight:700;color:#c0392b;margin-bottom:8px}
+        .danger-zone p{font-size:13px;color:var(--text3);margin-bottom:12px}
+        .danger-btn{padding:10px 24px;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:8px;font-size:13px;font-weight:600;transition:all .15s}
+        .danger-btn:hover{background:#c0392b;color:#fff}
+
+        .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(70px);background:#0f1111;color:#fff;padding:12px 24px;border-radius:8px;font-size:13px;z-index:6000;opacity:0;transition:transform .3s,opacity .3s;white-space:nowrap}
+        .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+        [data-theme="dark"] .toast{background:#333}
+        [data-theme="dark"] .danger-btn{background:var(--card)}
+    </style>
+</head>
+<body>
+<script>(function(){var t=localStorage.getItem('sv_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark')})()</script>
+
+<div class="header"><div class="header-inner">
+    <a href="index.html" class="logo">Shop<span>Vibe</span></a>
+    <div class="h-links"><a href="index.html">← Shop</a><a href="orders.html">My Orders</a></div>
+</div></div>
+
+<div class="page-wrap">
+    <h1 class="page-title">My Profile</h1>
+    <p class="page-sub">Manage your account information</p>
+
+    <div class="profile-grid">
+        <!-- SIDEBAR -->
+        <div class="profile-sidebar">
+            <div class="avatar-big" id="avatarBig">U</div>
+            <h3 id="sidebarName">User</h3>
+            <p class="email" id="sidebarEmail">user@email.com</p>
+            <p class="joined" id="sidebarJoined">Member since 2026</p>
+            <div class="sidebar-nav">
+                <a href="profile.html" class="active"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg> My Profile</a>
+                <a href="orders.html"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/></svg> My Orders</a>
+                <a href="#" class="logout" onclick="logoutUser()"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg> Sign Out</a>
+            </div>
+        </div>
+
+        <!-- MAIN -->
+        <div class="profile-main">
+            <div class="section-title"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg> Personal Information</div>
+            <div class="form-grid">
+                <div class="field"><label>Full Name</label><input type="text" id="profName" placeholder="Your name"></div>
+                <div class="field"><label>Email</label><input type="email" id="profEmail" disabled placeholder="Email"></div>
+                <div class="field"><label>Phone Number</label><input type="tel" id="profPhone" placeholder="08012345678"></div>
+                <div class="field"><label>State</label><select id="profState"><option value="">Select</option><option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option><option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option><option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option><option>Ekiti</option><option>Enugu</option><option>FCT Abuja</option><option>Gombe</option><option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option><option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option><option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option><option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option><option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option></select></div>
+            </div>
+            <button class="save-btn" onclick="saveProfile()">Save Changes</button>
+            <div class="save-msg" id="saveMsg">✅ Profile updated successfully!</div>
+
+            <div class="divider"></div>
+
+            <div class="danger-zone">
+                <h4>⚠️ Danger Zone</h4>
+                <p>Once you delete your account, there is no going back.</p>
+                <button class="danger-btn" onclick="if(confirm('Are you sure you want to delete your account? This cannot be undone.')){logoutUser()}">Delete Account</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    var API_URL = window.location.origin + '/api';
+    var authToken = null, currentUser = null;
+
+    function showToast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)}
+
+    function getSavedAuth(){try{var s=localStorage.getItem('sv_auth');return s?JSON.parse(s):null}catch(e){return null}}
+    function saveAuth(t,u){authToken=t;currentUser=u;localStorage.setItem('sv_auth',JSON.stringify({token:t,user:u}))}
+    function clearAuth(){localStorage.removeItem('sv_auth')}
+
+    function apiRequest(ep,method,body){
+        var o={method:method||'GET',headers:{'Content-Type':'application/json'}};
+        if(authToken)o.headers['Authorization']='Bearer '+authToken;
+        if(body)o.body=JSON.stringify(body);
+        return fetch(API_URL+ep,o).then(function(r){return r.json().then(function(d){if(!r.ok)return Promise.reject(d);return d})});
+    }
+
+    function logoutUser(){clearAuth();window.location='index.html'}
+
+    // Load profile
+    var saved = getSavedAuth();
+    if(!saved || !saved.token){
+        window.location = 'index.html';
+    } else {
+        authToken = saved.token;
+        currentUser = saved.user;
+        populateProfile();
+    }
+
+    function populateProfile(){
+        var u = currentUser;
+        var initials = u.name.split(' ').map(function(x){return x[0]}).join('').toUpperCase().slice(0,2);
+        document.getElementById('avatarBig').textContent = initials;
+        document.getElementById('sidebarName').textContent = u.name;
+        document.getElementById('sidebarEmail').textContent = u.email;
+        document.getElementById('sidebarJoined').textContent = 'Member since 2026';
+        document.getElementById('profName').value = u.name;
+        document.getElementById('profEmail').value = u.email;
+        document.getElementById('profPhone').value = u.phone || '';
+
+        // Try to get fresh data from API
+        apiRequest('/me','GET').then(function(d){
+            if(d.user){
+                document.getElementById('profName').value = d.user.name;
+                document.getElementById('profPhone').value = d.user.phone || '';
+                if(d.user.createdAt){
+                    var date = new Date(d.user.createdAt);
+                    document.getElementById('sidebarJoined').textContent = 'Member since ' + date.toLocaleDateString('en-NG',{month:'long',year:'numeric'});
+                }
+            }
+        }).catch(function(){});
+    }
+
+    function saveProfile(){
+        var name = document.getElementById('profName').value.trim();
+        var phone = document.getElementById('profPhone').value.trim();
+        if(!name || name.length < 2){showToast('⚠️ Enter your full name');return}
+
+        var btn = document.querySelector('.save-btn');
+        btn.textContent = 'Saving...'; btn.disabled = true;
+
+        apiRequest('/me','PUT',{name:name,phone:phone}).then(function(d){
+            // Update local storage
+            currentUser.name = name;
+            if(phone) currentUser.phone = phone;
+            saveAuth(authToken, currentUser);
+            populateProfile();
+            document.getElementById('saveMsg').style.display = 'block';
+            setTimeout(function(){document.getElementById('saveMsg').style.display='none'},3000);
+            showToast('✅ Profile updated!');
+        }).catch(function(e){
+            showToast('⚠️ ' + ((e&&e.error)||'Could not update'));
+        }).finally(function(){
+            btn.textContent = 'Save Changes'; btn.disabled = false;
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders — ShopVibe</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta name="theme-color" content="#0a1f12">
+    <style>
+        :root{--bg:#f5f6f5;--card:#fff;--text:#0f1111;--text2:#555;--text3:#888;--border:#e5e9e5;--input-bg:#fff;--input-border:#d5d9d5;--green:#2d8a4e;--green-light:#eaf5ee;--orange:#e47911}
+        [data-theme="dark"]{--bg:#121212;--card:#1e1e1e;--text:#e0e0e0;--text2:#aaa;--text3:#777;--border:#333;--input-bg:#2a2a2a;--input-border:#444;--green-light:rgba(45,138,78,.12)}
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--text);background:var(--bg);line-height:1.5;transition:background .3s,color .3s}
+        a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;outline:none;font-family:inherit}
+
+        .header{background:#0a1f12;padding:14px 16px}
+        .header-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+        .logo{font-size:22px;font-weight:800;color:#fff;letter-spacing:-1px}.logo span{color:#3dae6f}
+        .h-links{display:flex;gap:14px}
+        .h-links a{color:#c8d9cf;font-size:13px;font-weight:600}.h-links a:hover{color:#3dae6f}
+
+        .page-wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+        .page-title{font-size:26px;font-weight:800;margin-bottom:6px}
+        .page-sub{font-size:14px;color:var(--text3);margin-bottom:28px}
+
+        .tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:2px solid var(--border)}
+        .tab{padding:10px 20px;font-size:14px;font-weight:600;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .15s}
+        .tab.active{color:var(--green);border-bottom-color:var(--green)}
+
+        .orders-list{display:flex;flex-direction:column;gap:16px}
+
+        .order-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+        .order-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--green-light);flex-wrap:wrap;gap:10px}
+        .order-head .oh-left{display:flex;gap:24px;flex-wrap:wrap}
+        .order-head .oh-item{font-size:12px;color:var(--text3)}
+        .order-head .oh-item strong{display:block;font-size:13px;color:var(--text);font-weight:600}
+        .order-status{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;text-transform:uppercase}
+        .order-status.pending{background:#fef3e8;color:#e47911}
+        .order-status.processing{background:#e8eefa;color:#2c3e50}
+        .order-status.delivered{background:var(--green-light);color:var(--green)}
+        .order-status.cancelled{background:#fdf2f2;color:#c0392b}
+
+        .order-items{padding:16px 20px}
+        .oi-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+        .oi-row:last-child{border:none}
+        .oi-row .oi-name{color:var(--text);flex:1}
+        .oi-row .oi-qty{color:var(--text3);margin:0 16px;white-space:nowrap}
+        .oi-row .oi-price{font-weight:700;color:var(--text);white-space:nowrap}
+
+        .order-foot{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px}
+        .order-foot .of-total{font-size:16px;font-weight:800}
+        .order-foot .of-total span{color:var(--green)}
+        .order-foot .of-actions{display:flex;gap:8px}
+        .of-btn{padding:8px 18px;border-radius:20px;font-size:12px;font-weight:600;transition:all .15s}
+        .of-btn.primary{background:var(--green);color:#fff}
+        .of-btn.primary:hover{background:#246e3e}
+        .of-btn.secondary{background:var(--card);color:var(--text2);border:1.5px solid var(--border)}
+        .of-btn.secondary:hover{border-color:var(--green);color:var(--green)}
+
+        .empty-state{text-align:center;padding:60px 20px;color:var(--text3)}
+        .empty-state .es-icon{font-size:56px;margin-bottom:14px}
+        .empty-state h3{font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px}
+        .empty-state p{font-size:14px;margin-bottom:20px}
+        .empty-state .shop-btn{display:inline-block;padding:12px 28px;background:var(--orange);color:#fff;border-radius:20px;font-size:14px;font-weight:700}
+
+        .loading{text-align:center;padding:60px 20px;color:var(--text3);font-size:14px}
+        .spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px}
+        @keyframes spin{to{transform:rotate(360deg)}}
+
+        .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(70px);background:#0f1111;color:#fff;padding:12px 24px;border-radius:8px;font-size:13px;z-index:6000;opacity:0;transition:transform .3s,opacity .3s}
+        .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+        [data-theme="dark"] .toast{background:#333}
+        [data-theme="dark"] .order-status.pending{background:rgba(228,121,17,.15)}
+        [data-theme="dark"] .order-status.processing{background:rgba(44,62,80,.2)}
+    </style>
+</head>
+<body>
+<script>(function(){var t=localStorage.getItem('sv_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark')})()</script>
+
+<div class="header"><div class="header-inner">
+    <a href="index.html" class="logo">Shop<span>Vibe</span></a>
+    <div class="h-links"><a href="index.html">← Shop</a><a href="profile.html">My Profile</a></div>
+</div></div>
+
+<div class="page-wrap">
+    <h1 class="page-title">My Orders</h1>
+    <p class="page-sub">Track and manage your purchases</p>
+
+    <div class="tabs">
+        <div class="tab active" onclick="filterOrders('all',this)">All Orders</div>
+        <div class="tab" onclick="filterOrders('pending',this)">Pending</div>
+        <div class="tab" onclick="filterOrders('delivered',this)">Delivered</div>
+    </div>
+
+    <div id="ordersContainer">
+        <div class="loading"><div class="spinner"></div>Loading your orders...</div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    var API_URL = window.location.origin + '/api';
+    var authToken = null, currentUser = null;
+    var allOrders = [];
+
+    function showToast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)}
+    function formatNaira(n){return '₦'+n.toLocaleString('en-NG')}
+
+    function getSavedAuth(){try{var s=localStorage.getItem('sv_auth');return s?JSON.parse(s):null}catch(e){return null}}
+    function apiRequest(ep,method,body){
+        var o={method:method||'GET',headers:{'Content-Type':'application/json'}};
+        if(authToken)o.headers['Authorization']='Bearer '+authToken;
+        if(body)o.body=JSON.stringify(body);
+        return fetch(API_URL+ep,o).then(function(r){return r.json().then(function(d){if(!r.ok)return Promise.reject(d);return d})});
+    }
+
+    var saved = getSavedAuth();
+    if(!saved || !saved.token){
+        window.location = 'index.html';
+    } else {
+        authToken = saved.token;
+        currentUser = saved.user;
+        loadOrders();
+    }
+
+    function loadOrders(){
+        apiRequest('/orders','GET').then(function(d){
+            allOrders = d.orders || [];
+            renderOrders(allOrders);
+        }).catch(function(e){
+            document.getElementById('ordersContainer').innerHTML = '<div class="empty-state"><div class="es-icon">📦</div><h3>No orders yet</h3><p>When you place an order, it will appear here.</p><a href="index.html" class="shop-btn">Start Shopping →</a></div>';
+        });
+    }
+
+    function renderOrders(orders){
+        var container = document.getElementById('ordersContainer');
+        if(!orders.length){
+            container.innerHTML = '<div class="empty-state"><div class="es-icon">📦</div><h3>No orders found</h3><p>You haven\'t placed any orders yet.</p><a href="index.html" class="shop-btn">Start Shopping →</a></div>';
+            return;
+        }
+
+        container.innerHTML = '<div class="orders-list">' + orders.map(function(o){
+            var date = new Date(o.createdAt).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'});
+            var status = o.status || 'pending';
+            var statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+
+            var itemsHtml = (o.items||[]).map(function(item){
+                return '<div class="oi-row"><span class="oi-name">'+item.name+'</span><span class="oi-qty">×'+item.qty+'</span><span class="oi-price">'+formatNaira(item.price * item.qty)+'</span></div>';
+            }).join('');
+
+            var addr = o.address || {};
+            var addrText = [addr.firstName, addr.lastName].filter(Boolean).join(' ');
+            if(addr.street) addrText += ' · ' + addr.street;
+            if(addr.city) addrText += ', ' + addr.city;
+
+            return '<div class="order-card">' +
+                '<div class="order-head">' +
+                    '<div class="oh-left">' +
+                        '<div class="oh-item">Order ID<strong>'+o.orderId+'</strong></div>' +
+                        '<div class="oh-item">Date<strong>'+date+'</strong></div>' +
+                        '<div class="oh-item">Ship to<strong>'+(addrText||'—')+'</strong></div>' +
+                    '</div>' +
+                    '<span class="order-status '+status+'">'+statusLabel+'</span>' +
+                '</div>' +
+                '<div class="order-items">'+itemsHtml+'</div>' +
+                '<div class="order-foot">' +
+                    '<div class="of-total">Total: <span>'+formatNaira(o.total)+'</span></div>' +
+                    '<div class="of-actions">' +
+                        '<a href="https://wa.me/2349076029459?text=Hi!%20I%20need%20help%20with%20order%20'+o.orderId+'" target="_blank" class="of-btn secondary">Contact Support</a>' +
+                        '<a href="index.html" class="of-btn primary">Buy Again</a>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        }).join('') + '</div>';
+    }
+
+    function filterOrders(type, el){
+        document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+        el.classList.add('active');
+        if(type === 'all'){
+            renderOrders(allOrders);
+        } else {
+            var filtered = allOrders.filter(function(o){return (o.status||'pending') === type});
+            renderOrders(filtered);
+        }
+    }
+</script>
+</body>
+</html>
