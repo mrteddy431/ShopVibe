@@ -377,6 +377,32 @@
         .user-dd ul li button.out{color:#c0392b;border-top:1px solid #f0f3f0}
         .user-dd ul li button.out:hover{background:#fdf2f2}
 
+        /* === MOBILE BOTTOM NAV === */
+        .mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);z-index:1998;padding:6px 0 env(safe-area-inset-bottom,4px);box-shadow:0 -2px 12px rgba(0,0,0,.08)}
+        .mobile-nav{display:flex;align-items:flex-end;justify-content:space-around}
+        .mn-item{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--text3);padding:4px 8px;text-decoration:none;transition:color .15s;position:relative;min-width:48px}
+        .mn-item.active{color:var(--green)}
+        .mn-item.active svg{color:var(--green)}
+        .mn-item svg{width:22px;height:22px}
+        .mn-item span{font-weight:600;line-height:1.2}
+        .mn-icon-wrap{position:relative;display:flex;align-items:center;justify-content:center}
+        .mn-badge{position:absolute;top:-5px;right:-8px;background:var(--orange);color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+        .mn-promo{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px;cursor:pointer;min-width:60px}
+        .mn-promo-text{font-size:10px;color:var(--orange);font-weight:700;line-height:1}
+        .mn-promo-tag{font-size:9px;font-weight:700;color:#fff;background:var(--green);padding:3px 8px;border-radius:10px;white-space:nowrap;line-height:1}
+        [data-theme="dark"] .mobile-nav{box-shadow:0 -2px 12px rgba(0,0,0,.3)}
+
+        /* Push content up so it's not hidden behind bottom nav */
+        body{padding-bottom:70px}
+        .wa-float{bottom:80px}
+
+        /* Hide bottom nav on desktop */
+        @media(min-width:769px){
+            .mobile-nav{display:none!important}
+            body{padding-bottom:0}
+            .wa-float{bottom:20px}
+        }
+
         /* === WA FLOAT === */
         .wa-float{position:fixed;bottom:20px;right:20px;z-index:1999;display:flex;align-items:center;gap:8px}
         .wa-label{background:var(--card);color:#333;padding:7px 12px;border-radius:6px;font-size:12px;font-weight:600;box-shadow:0 3px 12px rgba(0,0,0,.1);opacity:0;transform:translateX(8px);transition:opacity .3s,transform .3s;pointer-events:none}
@@ -675,6 +701,36 @@
                 <div class="auth-switch">Have an account? <a onclick="switchAuthTab('login')">Sign In</a></div>
             </div>
         </div>
+    </div>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<div class="mobile-nav" id="mobileNav">
+    <a href="index.html" class="mn-item active" id="mnHome">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15.75a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-4.5a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg>
+        <span>Home</span>
+    </a>
+    <a href="#products" class="mn-item" onclick="document.querySelector('.subnav-inner').scrollIntoView({behavior:'smooth'})">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+        <span>Categories</span>
+    </a>
+    <a href="#" class="mn-item" id="mnYou" onclick="handleYouTap(event)">
+        <div class="mn-icon-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+            <span class="mn-badge" id="mnYouBadge" style="display:none"></span>
+        </div>
+        <span>You</span>
+    </a>
+    <div class="mn-item" onclick="toggleCart()" style="cursor:pointer">
+        <div class="mn-icon-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121 0 2.09-.773 2.342-1.868l1.721-7.478A1.125 1.125 0 0021.94 3.75H6.106m1.394 10.5l-1.394-10.5"/></svg>
+            <span class="mn-badge mn-cart-badge" id="mnCartBadge" style="display:none">0</span>
+        </div>
+        <span>Cart</span>
+    </div>
+    <div class="mn-promo" onclick="document.getElementById('deals').scrollIntoView({behavior:'smooth'})">
+        <span class="mn-promo-text">Limited-time</span>
+        <span class="mn-promo-tag">Free shipping</span>
     </div>
 </div>
 
@@ -1014,10 +1070,40 @@
     // Auto-fill checkout
     var _oc=openCheckout;openCheckout=function(){_oc();if(currentUser){var ns=currentUser.name.split(' ');document.getElementById('coFirstName').value=ns[0]||'';document.getElementById('coLastName').value=ns.slice(1).join(' ')||'';document.getElementById('coEmail').value=currentUser.email||'';document.getElementById('coPhone').value=currentUser.phone||''}};
 
+    // ===== MOBILE NAV =====
+    function handleYouTap(e){
+        e.preventDefault();
+        if(currentUser){
+            window.location = 'profile.html';
+        } else {
+            openAuth(e);
+        }
+    }
+    function updateMobileNav(){
+        // Cart badge
+        var n = cart.reduce(function(a,i){return a+i.qty},0);
+        var badge = document.getElementById('mnCartBadge');
+        if(badge){
+            if(n > 0){badge.textContent = n;badge.style.display = 'flex';}
+            else{badge.style.display = 'none';}
+        }
+        // You badge — show dot if logged in
+        var youBadge = document.getElementById('mnYouBadge');
+        if(youBadge){
+            if(currentUser){youBadge.textContent = '✓';youBadge.style.display = 'flex';}
+            else{youBadge.style.display = 'none';}
+        }
+    }
+
+    // Patch updateCart to also update mobile nav
+    var _origUpdateCart = updateCart;
+    updateCart = function(){_origUpdateCart();updateMobileNav()};
+
     // ===== INIT =====
     loadProducts();
     startTimer();initHero();
     var saved=getSavedAuth();if(saved&&saved.token&&saved.user){authToken=saved.token;currentUser=saved.user;updateAuthUI()}
+    updateMobileNav();
 </script>
 </body>
 </html>
