@@ -452,7 +452,7 @@
     }
 
     function setMainImage(src){
-        document.getElementById('mainImg').innerHTML = '<img src="'+src+'" alt="Product" onerror="this.style.display=\'none\'">';
+        document.getElementById('mainImg').innerHTML = '<img src="'+src+'" alt="Product" style="max-width:90%;max-height:90%;object-fit:contain" onerror="this.onerror=null;this.src=\'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22 fill=%22%23cdd5cd%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z%22/%3E%3C/svg%3E\'">';
     }
     function selectThumb(el){
         document.querySelectorAll('.thumbs .th').forEach(function(t){t.classList.remove('active')});
