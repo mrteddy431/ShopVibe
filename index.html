@@ -817,28 +817,58 @@
     }
 
     function loadProducts() {
-        // Show loading state
         document.getElementById('productsGrid').innerHTML = '<div style="padding:40px;text-align:center;color:var(--text3);width:100%">Loading products...</div>';
         document.getElementById('bestSellersGrid').innerHTML = '<div style="padding:40px;text-align:center;color:var(--text3);width:100%">Loading products...</div>';
 
-        fetch('https://dummyjson.com/products?limit=0&select=id,title,price,discountPercentage,rating,stock,brand,category,thumbnail')
+        // Try Firestore first (real AliExpress products), then DummyJSON fallback
+        fetch(API_URL + '/products?limit=60')
         .then(function(r) { return r.json() })
         .then(function(data) {
-            allApiProducts = data.products.map(convertProduct);
-
-            // Trending: top rated products
-            var trending = allApiProducts.slice().sort(function(a, b) { return b.rating - a.rating }).slice(0, 15);
-            // Best sellers: highest discount
-            var bestSell = allApiProducts.slice().sort(function(a, b) { return b.discount - a.discount }).slice(0, 15);
-
-            renderProducts(trending, 'productsGrid');
-            renderProducts(bestSell, 'bestSellersGrid');
+            if (data.products && data.products.length > 5) {
+                // Use Firestore AliExpress products
+                allApiProducts = data.products.map(function(p) {
+                    return {
+                        id: p.aliId || p.id,
+                        brand: 'AliExpress',
+                        name: p.title,
+                        price: p.nairaPrice || Math.round(p.price * 1600 / 100) * 100,
+                        original: p.nairaOriginal || Math.round((p.originalPrice || p.price) * 1600 / 100) * 100,
+                        discount: p.discount || 0,
+                        rating: p.rating || 4.0,
+                        reviews: parseInt((p.sold || '0').replace(/[^0-9]/g, '')) || Math.floor(Math.random() * 3000) + 100,
+                        badge: (p.discount || 0) >= 15 ? p.discount + '% OFF' : '',
+                        badgeClass: '',
+                        thumbnail: p.image,
+                        category: p.category || 'general',
+                        source: 'aliexpress'
+                    };
+                });
+                var trending = allApiProducts.slice().sort(function(a,b){return b.rating - a.rating}).slice(0,15);
+                var best = allApiProducts.slice().sort(function(a,b){return b.discount - a.discount}).slice(0,15);
+                renderProducts(trending, 'productsGrid');
+                renderProducts(best, 'bestSellersGrid');
+                console.log('✅ Loaded ' + allApiProducts.length + ' AliExpress products from Firestore');
+            } else {
+                throw new Error('Not enough products in Firestore');
+            }
         })
         .catch(function(err) {
-            console.log('API failed, using fallback:', err);
-            renderProducts(fallbackTrending, 'productsGrid');
-            renderProducts(fallbackBestSellers, 'bestSellersGrid');
-            allApiProducts = fallbackTrending.concat(fallbackBestSellers);
+            console.log('Firestore empty, trying DummyJSON:', err.message || err);
+            // Fallback to DummyJSON
+            fetch('https://dummyjson.com/products?limit=0&select=id,title,price,discountPercentage,rating,stock,brand,category,thumbnail')
+            .then(function(r) { return r.json() })
+            .then(function(data) {
+                allApiProducts = data.products.map(convertProduct);
+                var trending = allApiProducts.slice().sort(function(a,b){return b.rating - a.rating}).slice(0,15);
+                var best = allApiProducts.slice().sort(function(a,b){return b.discount - a.discount}).slice(0,15);
+                renderProducts(trending, 'productsGrid');
+                renderProducts(best, 'bestSellersGrid');
+            })
+            .catch(function() {
+                renderProducts(fallbackTrending, 'productsGrid');
+                renderProducts(fallbackBestSellers, 'bestSellersGrid');
+                allApiProducts = fallbackTrending.concat(fallbackBestSellers);
+            });
         });
     }
 

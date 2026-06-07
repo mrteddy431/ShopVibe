@@ -316,6 +316,44 @@ app.post('/api/orders/guest', async function (req, res) {
 });
 
 // ============================================
+// PRODUCT CATALOG (AliExpress via Firestore)
+// ============================================
+
+// GET /api/products — get all products from Firestore
+app.get('/api/products', async function (req, res) {
+    try {
+        var category = req.query.category || '';
+        var search = req.query.search || '';
+        var limit = parseInt(req.query.limit) || 60;
+
+        var query = db.collection('products').limit(limit);
+
+        if (category) {
+            query = query.where('category', '==', category);
+        }
+
+        var snapshot = await query.get();
+        var products = [];
+        snapshot.forEach(function (doc) {
+            products.push({ id: doc.id, ...doc.data() });
+        });
+
+        // Client-side search filter if search term provided
+        if (search) {
+            var s = search.toLowerCase();
+            products = products.filter(function (p) {
+                return (p.title || '').toLowerCase().indexOf(s) > -1;
+            });
+        }
+
+        res.json({ products: products, total: products.length });
+    } catch (err) {
+        console.error('❌ Products error:', err.message);
+        res.status(500).json({ error: 'Could not fetch products' });
+    }
+});
+
+// ============================================
 // HEALTH CHECK
 // ============================================
 app.get('/api/health', function (req, res) {
