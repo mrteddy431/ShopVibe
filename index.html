@@ -588,26 +588,72 @@
     function formatNaira(n){return '₦'+n.toLocaleString('en-NG')}
     function showToast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2500)}
 
-    // ===== PRODUCTS =====
-    var trendingProducts=[
-        {id:1,brand:"Luxe Studio",name:"Elegant Summer Midi Dress",price:15000,original:30000,discount:50,rating:4.8,reviews:2340,badge:"50% OFF"},
-        {id:2,brand:"TechPro",name:"Wireless Bluetooth Earbuds Pro",price:12500,original:25000,discount:50,rating:4.6,reviews:5680,badge:"50% OFF"},
-        {id:3,brand:"UrbanFit",name:"Classic High-Waist Skinny Jeans",price:18000,original:28000,discount:36,rating:4.7,reviews:3200,badge:""},
-        {id:4,brand:"Aura Beauty",name:"Matte Liquid Lipstick Set (6 pcs)",price:6500,original:12500,discount:48,rating:4.9,reviews:8900,badge:"48% OFF"},
-        {id:5,brand:"HomePlus",name:"LED Desk Lamp USB Charging",price:9800,original:19500,discount:50,rating:4.5,reviews:1560,badge:"NEW",badgeClass:"new-badge"},
-        {id:6,brand:"StepUp",name:"Chunky Platform Sneakers White",price:22000,original:38000,discount:42,rating:4.4,reviews:980,badge:""},
-        {id:7,brand:"VogueWear",name:"Oversized Graphic Print T-Shirt",price:7500,original:15000,discount:50,rating:4.3,reviews:4500,badge:""},
-        {id:8,brand:"GlamBag",name:"Mini Crossbody Chain Bag",price:9500,original:18000,discount:47,rating:4.7,reviews:2100,badge:"NEW",badgeClass:"new-badge"}
+    // ===== DUMMYJSON API — REAL PRODUCTS =====
+    var USD_TO_NGN = 1600; // conversion rate
+    var allApiProducts = [];
+
+    function convertProduct(p) {
+        var nairaPrice = Math.round(p.price * USD_TO_NGN / 100) * 100;
+        var originalPrice = Math.round(nairaPrice / (1 - p.discountPercentage / 100) / 100) * 100;
+        var disc = Math.round(p.discountPercentage);
+        return {
+            id: p.id,
+            brand: p.brand || p.category || 'ShopVibe',
+            name: p.title,
+            price: nairaPrice,
+            original: originalPrice,
+            discount: disc,
+            rating: p.rating,
+            reviews: Math.floor(Math.random() * 5000) + 200,
+            badge: disc >= 15 ? disc + '% OFF' : (p.stock < 20 ? 'NEW' : ''),
+            badgeClass: disc < 15 && p.stock < 20 ? 'new-badge' : '',
+            thumbnail: p.thumbnail,
+            category: p.category
+        };
+    }
+
+    function loadProducts() {
+        // Show loading state
+        document.getElementById('productsGrid').innerHTML = '<div style="padding:40px;text-align:center;color:#888;width:100%">Loading products...</div>';
+        document.getElementById('bestSellersGrid').innerHTML = '<div style="padding:40px;text-align:center;color:#888;width:100%">Loading products...</div>';
+
+        fetch('https://dummyjson.com/products?limit=0&select=id,title,price,discountPercentage,rating,stock,brand,category,thumbnail')
+        .then(function(r) { return r.json() })
+        .then(function(data) {
+            allApiProducts = data.products.map(convertProduct);
+
+            // Trending: top rated products
+            var trending = allApiProducts.slice().sort(function(a, b) { return b.rating - a.rating }).slice(0, 15);
+            // Best sellers: highest discount
+            var bestSell = allApiProducts.slice().sort(function(a, b) { return b.discount - a.discount }).slice(0, 15);
+
+            renderProducts(trending, 'productsGrid');
+            renderProducts(bestSell, 'bestSellersGrid');
+        })
+        .catch(function(err) {
+            console.log('API failed, using fallback:', err);
+            renderProducts(fallbackTrending, 'productsGrid');
+            renderProducts(fallbackBestSellers, 'bestSellersGrid');
+            allApiProducts = fallbackTrending.concat(fallbackBestSellers);
+        });
+    }
+
+    // Fallback products in case API is down
+    var fallbackTrending=[
+        {id:1,brand:"Luxe Studio",name:"Elegant Summer Midi Dress",price:15000,original:30000,discount:50,rating:4.8,reviews:2340,badge:"50% OFF",thumbnail:""},
+        {id:2,brand:"TechPro",name:"Wireless Bluetooth Earbuds Pro",price:12500,original:25000,discount:50,rating:4.6,reviews:5680,badge:"50% OFF",thumbnail:""},
+        {id:3,brand:"UrbanFit",name:"Classic High-Waist Skinny Jeans",price:18000,original:28000,discount:36,rating:4.7,reviews:3200,badge:"",thumbnail:""},
+        {id:4,brand:"Aura Beauty",name:"Matte Liquid Lipstick Set (6 pcs)",price:6500,original:12500,discount:48,rating:4.9,reviews:8900,badge:"48% OFF",thumbnail:""},
+        {id:5,brand:"HomePlus",name:"LED Desk Lamp USB Charging",price:9800,original:19500,discount:50,rating:4.5,reviews:1560,badge:"NEW",badgeClass:"new-badge",thumbnail:""},
+        {id:6,brand:"StepUp",name:"Chunky Platform Sneakers White",price:22000,original:38000,discount:42,rating:4.4,reviews:980,badge:"",thumbnail:""},
+        {id:7,brand:"VogueWear",name:"Oversized Graphic Print T-Shirt",price:7500,original:15000,discount:50,rating:4.3,reviews:4500,badge:"",thumbnail:""},
+        {id:8,brand:"GlamBag",name:"Mini Crossbody Chain Bag",price:9500,original:18000,discount:47,rating:4.7,reviews:2100,badge:"NEW",badgeClass:"new-badge",thumbnail:""}
     ];
-    var bestSellers=[
-        {id:9,brand:"FitZone",name:"High-Waist Yoga Leggings",price:8500,original:16500,discount:48,rating:4.8,reviews:12400,badge:"48% OFF"},
-        {id:10,brand:"TechPro",name:"Smart Watch Fitness Tracker",price:18000,original:42000,discount:57,rating:4.6,reviews:7800,badge:"57% OFF"},
-        {id:11,brand:"CozyHome",name:"Plush Throw Blanket 150x200cm",price:11500,original:22500,discount:49,rating:4.9,reviews:3400,badge:""},
-        {id:12,brand:"StyleUp",name:"Retro Sunglasses UV400",price:5000,original:10000,discount:50,rating:4.5,reviews:6700,badge:""},
-        {id:13,brand:"GlowSkin",name:"Vitamin C Serum 30ml",price:6000,original:13000,discount:54,rating:4.8,reviews:9200,badge:"54% OFF"},
-        {id:14,brand:"UrbanFit",name:"Men's Slim Fit Chino Pants",price:14000,original:25000,discount:44,rating:4.4,reviews:2800,badge:""},
-        {id:15,brand:"TechPro",name:"USB-C Fast Charging Cable 3-Pack",price:3500,original:7000,discount:50,rating:4.7,reviews:15600,badge:"50% OFF"},
-        {id:16,brand:"KidsJoy",name:"Cute Dinosaur Backpack for Kids",price:8000,original:15000,discount:47,rating:4.6,reviews:4100,badge:"NEW",badgeClass:"new-badge"}
+    var fallbackBestSellers=[
+        {id:9,brand:"FitZone",name:"High-Waist Yoga Leggings",price:8500,original:16500,discount:48,rating:4.8,reviews:12400,badge:"48% OFF",thumbnail:""},
+        {id:10,brand:"TechPro",name:"Smart Watch Fitness Tracker",price:18000,original:42000,discount:57,rating:4.6,reviews:7800,badge:"57% OFF",thumbnail:""},
+        {id:11,brand:"CozyHome",name:"Plush Throw Blanket 150x200cm",price:11500,original:22500,discount:49,rating:4.9,reviews:3400,badge:"",thumbnail:""},
+        {id:12,brand:"StyleUp",name:"Retro Sunglasses UV400",price:5000,original:10000,discount:50,rating:4.5,reviews:6700,badge:"",thumbnail:""}
     ];
 
     var DELIVERY_FEE=1500,FREE_DELIVERY=25000;
@@ -616,9 +662,13 @@
     function stars(r){var f=Math.floor(r),h=r%1>=.5?1:0;return '★'.repeat(f)+(h?'½':'')+'☆'.repeat(5-f-h)}
 
     function renderProducts(list,id){
+        var placeholderSvg='<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width=".5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/></svg>';
         document.getElementById(id).innerHTML=list.map(function(p){
+            var imgHtml = p.thumbnail
+                ? '<img src="'+p.thumbnail+'" alt="'+p.name+'" style="width:100%;height:100%;object-fit:contain;padding:10px" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><div style="display:none;width:100%;height:100%;align-items:center;justify-content:center">'+placeholderSvg+'</div>'
+                : placeholderSvg;
             return '<div class="p-card">'+(p.badge?'<div class="p-badge '+(p.badgeClass||'')+'">'+p.badge+'</div>':'')+
-            '<div class="p-img"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width=".5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/></svg></div>'+
+            '<div class="p-img">'+imgHtml+'</div>'+
             '<div class="p-brand">'+p.brand+'</div>'+
             '<div class="p-name">'+p.name+'</div>'+
             '<div class="p-stars">'+stars(p.rating)+' <span class="count">('+p.reviews.toLocaleString()+')</span></div>'+
@@ -628,7 +678,7 @@
     }
 
     // ===== CART =====
-    function getAllProducts(){return trendingProducts.concat(bestSellers)}
+    function getAllProducts(){return allApiProducts.length ? allApiProducts : fallbackTrending.concat(fallbackBestSellers)}
     function getDeliveryFee(){var s=cart.reduce(function(a,i){return a+i.price*i.qty},0);return s>=FREE_DELIVERY?0:DELIVERY_FEE}
     function addToCart(id){var p=getAllProducts().filter(function(x){return x.id===id})[0];if(!p)return;var e=cart.filter(function(x){return x.id===id})[0];if(e){e.qty++}else{cart.push({id:p.id,name:p.name,brand:p.brand,price:p.price,qty:1})}updateCart();showToast('✓ '+p.name+' added!')}
     function removeFromCart(id){cart=cart.filter(function(x){return x.id!==id});updateCart()}
@@ -690,7 +740,24 @@
     function startTimer(){var ts=8*3600+45*60+22;function tick(){var h=Math.floor(ts/3600),m=Math.floor(ts%3600/60),s=ts%60;document.getElementById('hours').textContent=String(h).padStart(2,'0');document.getElementById('minutes').textContent=String(m).padStart(2,'0');document.getElementById('seconds').textContent=String(s).padStart(2,'0');if(ts>0)ts--}tick();setInterval(tick,1000)}
 
     // ===== SEARCH =====
-    document.getElementById('searchInput').addEventListener('keyup',function(){var q=this.value.toLowerCase().trim();if(!q){renderProducts(trendingProducts,'productsGrid');renderProducts(bestSellers,'bestSellersGrid');return}var f1=trendingProducts.filter(function(p){return p.name.toLowerCase().indexOf(q)>-1||p.brand.toLowerCase().indexOf(q)>-1});var f2=bestSellers.filter(function(p){return p.name.toLowerCase().indexOf(q)>-1||p.brand.toLowerCase().indexOf(q)>-1});renderProducts(f1,'productsGrid');renderProducts(f2,'bestSellersGrid')});
+    document.getElementById('searchInput').addEventListener('keyup',function(){
+        var q=this.value.toLowerCase().trim();
+        if(!q){loadProducts();return}
+        // Search via API
+        fetch('https://dummyjson.com/products/search?q='+encodeURIComponent(q)+'&select=id,title,price,discountPercentage,rating,stock,brand,category,thumbnail')
+        .then(function(r){return r.json()})
+        .then(function(data){
+            var results=data.products.map(convertProduct);
+            renderProducts(results.slice(0,15),'productsGrid');
+            renderProducts(results.slice(15),'bestSellersGrid');
+        }).catch(function(){
+            // Fallback: filter local
+            var all=getAllProducts();
+            var f=all.filter(function(p){return p.name.toLowerCase().indexOf(q)>-1||p.brand.toLowerCase().indexOf(q)>-1});
+            renderProducts(f,'productsGrid');
+            renderProducts([],'bestSellersGrid');
+        });
+    });
 
     // ===== API & AUTH =====
     var API_URL=window.location.origin+'/api';
@@ -742,8 +809,7 @@
     var _oc=openCheckout;openCheckout=function(){_oc();if(currentUser){var ns=currentUser.name.split(' ');document.getElementById('coFirstName').value=ns[0]||'';document.getElementById('coLastName').value=ns.slice(1).join(' ')||'';document.getElementById('coEmail').value=currentUser.email||'';document.getElementById('coPhone').value=currentUser.phone||''}};
 
     // ===== INIT =====
-    renderProducts(trendingProducts,'productsGrid');
-    renderProducts(bestSellers,'bestSellersGrid');
+    loadProducts();
     startTimer();initHero();
     var saved=getSavedAuth();if(saved&&saved.token&&saved.user){authToken=saved.token;currentUser=saved.user;updateAuthUI()}
 </script>
