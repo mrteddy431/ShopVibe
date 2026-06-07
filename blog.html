@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog — ShopVibe</title>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1a1a1a; background: #f5f6f5; line-height: 1.7; }
+        a { color: #2d8a4e; text-decoration: none; } a:hover { text-decoration: underline; }
+        .topbar { background: #14291e; color: #c8d9cf; text-align: center; padding: 9px 16px; font-size: 13px; }
+        .header { background: #fff; border-bottom: 1px solid #e0e4e0; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; max-width: 1400px; margin: 0 auto; }
+        .logo { font-size: 26px; font-weight: 800; letter-spacing: -1px; } .logo span { color: #2d8a4e; }
+        .back-link { font-size: 14px; font-weight: 600; color: #2d8a4e; }
+        .page-hero { background: linear-gradient(135deg, #14291e, #1e4430); padding: 50px 24px; text-align: center; color: #fff; }
+        .page-hero h1 { font-size: 34px; font-weight: 800; margin-bottom: 8px; }
+        .page-hero p { font-size: 15px; opacity: 0.7; }
+        .content { max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; }
+        .blog-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+        .blog-card { background: #fff; border: 1px solid #e5e9e5; border-radius: 12px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+        .blog-card:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+        .blog-thumb { height: 180px; background: #eaf5ee; display: flex; align-items: center; justify-content: center; font-size: 60px; }
+        .blog-body { padding: 20px 24px; }
+        .blog-tag { display: inline-block; background: #eaf5ee; color: #2d8a4e; padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px; }
+        .blog-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #14291e; }
+        .blog-card p { font-size: 14px; color: #666; margin-bottom: 12px; }
+        .blog-meta { font-size: 12px; color: #aaa; }
+        .footer { background: #14291e; color: #7a9b85; text-align: center; padding: 24px; font-size: 13px; }
+        .footer a { color: #3dae6f; }
+        @media (max-width: 768px) { .blog-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="topbar">🛒 ShopVibe Nigeria — Shop Smart, Live Better 🇳🇬</div>
+    <div class="header">
+        <div class="logo">Shop<span>Vibe</span></div>
+        <a href="index.html" class="back-link">← Back to Shop</a>
+    </div>
+    <div class="page-hero">
+        <h1>ShopVibe Blog</h1>
+        <p>Style tips, shopping guides, and the latest trends</p>
+    </div>
+    <div class="content">
+        <div class="blog-grid">
+            <div class="blog-card">
+                <div class="blog-thumb">👗</div>
+                <div class="blog-body">
+                    <span class="blog-tag">Fashion</span>
+                    <h3>10 Must-Have Ankara Styles for 2026</h3>
+                    <p>From bold prints to modern silhouettes, these Ankara looks are dominating the fashion scene this year.</p>
+                    <div class="blog-meta">June 5, 2026 · 5 min read</div>
+                </div>
+            </div>
+            <div class="blog-card">
+                <div class="blog-thumb">📱</div>
+                <div class="blog-body">
+                    <span class="blog-tag">Tech</span>
+                    <h3>Best Budget Smartphones Under ₦100K in Nigeria</h3>
+                    <p>We tested the top affordable phones available right now so you don't have to waste your money.</p>
+                    <div class="blog-meta">June 2, 2026 · 7 min read</div>
+                </div>
+            </div>
+            <div class="blog-card">
+                <div class="blog-thumb">💄</div>
+                <div class="blog-body">
+                    <span class="blog-tag">Beauty</span>
+                    <h3>Skincare Routine for Nigerian Weather: A Complete Guide</h3>
+                    <p>How to keep your skin glowing through harmattan, rainy season, and everything in between.</p>
+                    <div class="blog-meta">May 28, 2026 · 6 min read</div>
+                </div>
+            </div>
+            <div class="blog-card">
+                <div class="blog-thumb">🏠</div>
+                <div class="blog-body">
+                    <span class="blog-tag">Home</span>
+                    <h3>Transform Your Room on a Budget: Decor Tips Under ₦20K</h3>
+                    <p>Simple, affordable ways to make your space look like a Pinterest board without breaking the bank.</p>
+                    <div class="blog-meta">May 22, 2026 · 4 min read</div>
+                </div>
+            </div>
+            <div class="blog-card">
+                <div class="blog-thumb">👟</div>
+                <div class="blog-body">
+                    <span class="blog-tag">Style</span>
+                    <h3>Sneaker Culture in Nigeria: What's Trending Right Now</h3>
+                    <p>From Nike to local brands, here's what every sneakerhead in Lagos, Abuja, and PH is wearing.</p>
+                    <div class="blog-meta">May 18, 2026 · 5 min read</div>
+                </div>
+            </div>
+            <div class="blog-card">
+                <div class="blog-thumb">💡</div>
+                <div class="blog-body">
+                    <span class="blog-tag">Shopping Tips</span>
+                    <h3>How to Spot Fake Products Online: A Nigerian Shopper's Guide</h3>
+                    <p>Protect yourself from scams and fake products with these 8 proven tips for smart online shopping.</p>
+                    <div class="blog-meta">May 12, 2026 · 6 min read</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        <p>&copy; 2026 ShopVibe Nigeria. All rights reserved. | <a href="index.html">Back to Shop</a></p>
+    </div>
+</body>
+</html>
