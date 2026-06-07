@@ -60,8 +60,9 @@
         .subnav{background:#14291e;padding:0}
         .subnav-inner{max-width:1500px;margin:0 auto;display:flex;align-items:center;padding:0 16px;gap:2px;overflow-x:auto}
         .subnav a{color:#dce8e0;font-size:13px;font-weight:500;padding:8px 12px;white-space:nowrap;border-radius:3px;transition:background .15s}
-        .subnav a:hover{background:rgba(255,255,255,.1)}
+        .subnav a:hover,.subnav a.active{background:rgba(255,255,255,.15)}
         .subnav a.deal{color:#e47911;font-weight:700}
+        .subnav a.deal.active{background:rgba(228,121,17,.2)}
 
         /* === HERO CAROUSEL === */
         .hero-section{position:relative;max-width:1500px;margin:0 auto;overflow:hidden}
@@ -362,15 +363,15 @@
 <!-- SUB NAV -->
 <div class="subnav">
     <div class="subnav-inner">
-        <a href="#">New Arrivals</a>
-        <a href="#">Women</a>
-        <a href="#">Men</a>
-        <a href="#">Kids</a>
-        <a href="#">Phones & Gadgets</a>
-        <a href="#">Home & Living</a>
-        <a href="#">Beauty</a>
-        <a href="#">Ankara & Native</a>
-        <a href="#" class="deal">🔥 Today's Deals</a>
+        <a href="#products" onclick="loadAllProducts()" class="active" id="navAll">All Products</a>
+        <a href="#products" onclick="filterByNav('women',this)" data-cats="womens-dresses,womens-shoes,womens-bags,womens-jewellery,womens-watches,tops">Women</a>
+        <a href="#products" onclick="filterByNav('men',this)" data-cats="mens-shirts,mens-shoes,mens-watches">Men</a>
+        <a href="#products" onclick="filterByNav('phones',this)" data-cats="smartphones,mobile-accessories,tablets">Phones & Gadgets</a>
+        <a href="#products" onclick="filterByNav('electronics',this)" data-cats="laptops,tablets">Electronics</a>
+        <a href="#products" onclick="filterByNav('beauty',this)" data-cats="beauty,skin-care,fragrances">Beauty</a>
+        <a href="#products" onclick="filterByNav('home',this)" data-cats="furniture,home-decoration,kitchen-accessories">Home & Living</a>
+        <a href="#products" onclick="filterByNav('sports',this)" data-cats="sports-accessories,sunglasses">Sports & Outdoor</a>
+        <a href="#products" onclick="filterByNav('deals',this)" class="deal">🔥 Today's Deals</a>
     </div>
 </div>
 
@@ -771,9 +772,88 @@
     function startTimer(){var ts=8*3600+45*60+22;function tick(){var h=Math.floor(ts/3600),m=Math.floor(ts%3600/60),s=ts%60;document.getElementById('hours').textContent=String(h).padStart(2,'0');document.getElementById('minutes').textContent=String(m).padStart(2,'0');document.getElementById('seconds').textContent=String(s).padStart(2,'0');if(ts>0)ts--}tick();setInterval(tick,1000)}
 
     // ===== SEARCH =====
+    // ===== CATEGORY NAV FILTER =====
+    function setActiveNav(el){
+        document.querySelectorAll('.subnav a').forEach(function(a){a.classList.remove('active')});
+        if(el) el.classList.add('active');
+    }
+
+    function loadAllProducts(){
+        setActiveNav(document.getElementById('navAll'));
+        // Update headers
+        document.querySelector('#products .product-row-header h3').textContent = '🔥 Trending Now';
+        document.querySelector('#products .product-row-header a').style.display = '';
+        var bestHeader = document.querySelectorAll('.product-row-header')[1];
+        if(bestHeader){bestHeader.querySelector('h3').textContent = '⭐ Best Sellers';bestHeader.parentElement.style.display='';}
+        loadProducts();
+    }
+
+    function filterByNav(type, el){
+        setActiveNav(el);
+        var cats = el.getAttribute('data-cats');
+
+        // Update section headers
+        var label = el.textContent.trim();
+        document.querySelector('#products .product-row-header h3').textContent = '🛍️ ' + label;
+        document.querySelector('#products .product-row-header a').style.display = 'none';
+        var bestSection = document.querySelectorAll('.product-row-card')[1];
+        if(bestSection) bestSection.style.display = 'none';
+
+        if(type === 'deals'){
+            // Show highest discount products
+            document.querySelector('#products .product-row-header h3').textContent = '🔥 Today\'s Deals — Up to 70% OFF';
+            document.getElementById('productsGrid').innerHTML = '<div style="padding:40px;text-align:center;color:#888;width:100%">Loading deals...</div>';
+            fetch('https://dummyjson.com/products?limit=0&select=id,title,price,discountPercentage,rating,stock,brand,category,thumbnail')
+            .then(function(r){return r.json()})
+            .then(function(data){
+                var deals = data.products.filter(function(p){return p.discountPercentage >= 10})
+                    .sort(function(a,b){return b.discountPercentage - a.discountPercentage})
+                    .slice(0,30)
+                    .map(convertProduct);
+                renderProducts(deals,'productsGrid');
+            });
+            return;
+        }
+
+        // Load multiple categories
+        var catList = cats.split(',');
+        document.getElementById('productsGrid').innerHTML = '<div style="padding:40px;text-align:center;color:#888;width:100%">Loading ' + label.toLowerCase() + '...</div>';
+
+        var allProducts = [];
+        var loaded = 0;
+
+        catList.forEach(function(cat){
+            fetch('https://dummyjson.com/products/category/' + cat.trim() + '?select=id,title,price,discountPercentage,rating,stock,brand,category,thumbnail')
+            .then(function(r){return r.json()})
+            .then(function(data){
+                data.products.forEach(function(p){ allProducts.push(convertProduct(p)); });
+                loaded++;
+                if(loaded === catList.length){
+                    // Sort by rating
+                    allProducts.sort(function(a,b){return b.rating - a.rating});
+                    renderProducts(allProducts,'productsGrid');
+                }
+            })
+            .catch(function(){
+                loaded++;
+                if(loaded === catList.length && allProducts.length){
+                    renderProducts(allProducts,'productsGrid');
+                }
+            });
+        });
+    }
+
+    // ===== SEARCH =====
     document.getElementById('searchInput').addEventListener('keyup',function(){
         var q=this.value.toLowerCase().trim();
-        if(!q){loadProducts();return}
+        if(!q){loadAllProducts();return}
+        // Reset nav
+        setActiveNav(null);
+        // Show best sellers section again
+        var bestSection = document.querySelectorAll('.product-row-card')[1];
+        if(bestSection) bestSection.style.display = '';
+        document.querySelector('#products .product-row-header h3').textContent = '🔍 Search Results';
+        document.querySelector('#products .product-row-header a').style.display = 'none';
         // Search via API
         fetch('https://dummyjson.com/products/search?q='+encodeURIComponent(q)+'&select=id,title,price,discountPercentage,rating,stock,brand,category,thumbnail')
         .then(function(r){return r.json()})
