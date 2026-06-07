@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product — ShopVibe</title>
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f1111;background:#f5f6f5;line-height:1.5}
+        a{text-decoration:none;color:inherit}button{cursor:pointer;border:none;outline:none;font-family:inherit}
+
+        /* HEADER */
+        .header{background:#0a1f12;padding:12px 16px}
+        .header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+        .logo{font-size:22px;font-weight:800;color:#fff;letter-spacing:-1px;flex-shrink:0}.logo span{color:#3dae6f}
+        .header .search-w{flex:1;min-width:200px;display:flex;border-radius:8px;overflow:hidden;background:#fff}
+        .header .search-w input{flex:1;border:none;padding:10px 14px;font-size:14px;outline:none}
+        .header .search-w button{background:#2d8a4e;color:#fff;padding:0 16px;display:flex;align-items:center}
+        .header .search-w button svg{width:20px;height:20px}
+        .h-links{display:flex;gap:14px;align-items:center}
+        .h-links a{color:#c8d9cf;font-size:13px;font-weight:600;transition:color .15s}
+        .h-links a:hover{color:#3dae6f}
+
+        /* BREADCRUMB */
+        .breadcrumb{max-width:1200px;margin:14px auto 0;padding:0 16px;font-size:13px;color:#888}
+        .breadcrumb a{color:#2d8a4e}
+
+        /* PRODUCT LAYOUT */
+        .product-page{max-width:1200px;margin:16px auto;padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:30px}
+
+        /* IMAGE GALLERY */
+        .gallery{position:sticky;top:16px;align-self:start}
+        .main-img{width:100%;aspect-ratio:1;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #e5e9e5}
+        .main-img img{max-width:90%;max-height:90%;object-fit:contain}
+        .main-img .placeholder{color:#cdd5cd;font-size:80px}
+        .thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+        .thumbs .th{width:72px;height:72px;background:#fff;border-radius:8px;border:2px solid #e5e9e5;cursor:pointer;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:border-color .15s}
+        .thumbs .th.active,.thumbs .th:hover{border-color:#2d8a4e}
+        .thumbs .th img{max-width:90%;max-height:90%;object-fit:contain}
+
+        /* PRODUCT INFO */
+        .product-info{}
+        .pi-brand{font-size:13px;color:#2d8a4e;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+        .pi-title{font-size:24px;font-weight:700;line-height:1.3;margin-bottom:8px}
+        .pi-rating{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+        .pi-rating .stars{color:#c89a17;font-size:16px}
+        .pi-rating .count{font-size:13px;color:#2d8a4e;font-weight:600}
+        .pi-rating .stock{font-size:12px;padding:3px 10px;border-radius:4px;font-weight:600}
+        .pi-rating .stock.in{background:#eaf5ee;color:#2d8a4e}
+        .pi-rating .stock.low{background:#fef3e8;color:#e47911}
+        .pi-divider{height:1px;background:#e5e9e5;margin:14px 0}
+        .pi-price-box{margin-bottom:16px}
+        .pi-discount-tag{display:inline-block;background:#c0392b;color:#fff;padding:4px 10px;border-radius:4px;font-size:13px;font-weight:700;margin-bottom:8px}
+        .pi-price{font-size:32px;font-weight:800;color:#0f1111}.pi-price .sym{font-size:18px;vertical-align:super}
+        .pi-old-price{font-size:15px;color:#888;text-decoration:line-through;margin-left:10px}
+        .pi-savings{font-size:13px;color:#2d8a4e;font-weight:600;margin-top:4px}
+        .pi-delivery{background:#eaf5ee;border-radius:8px;padding:12px 16px;margin:16px 0;font-size:13px;color:#333}
+        .pi-delivery strong{color:#2d8a4e}
+
+        /* OPTIONS */
+        .option-section{margin:18px 0}
+        .option-section label{display:block;font-size:13px;font-weight:700;margin-bottom:8px;color:#333}
+        .color-opts{display:flex;gap:8px;flex-wrap:wrap}
+        .color-opt{width:36px;height:36px;border-radius:50%;border:3px solid #e5e9e5;cursor:pointer;transition:border-color .15s,transform .15s}
+        .color-opt:hover,.color-opt.sel{border-color:#2d8a4e;transform:scale(1.1)}
+        .size-opts{display:flex;gap:8px;flex-wrap:wrap}
+        .size-opt{padding:8px 18px;border:2px solid #e5e9e5;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;background:#fff}
+        .size-opt:hover,.size-opt.sel{border-color:#2d8a4e;background:#eaf5ee;color:#2d8a4e}
+
+        /* QTY + BUTTONS */
+        .qty-row{display:flex;align-items:center;gap:12px;margin:18px 0}
+        .qty-row label{font-size:13px;font-weight:700;color:#333}
+        .qty-box{display:flex;align-items:center;border:1.5px solid #d5d9d5;border-radius:6px;overflow:hidden}
+        .qty-box button{width:36px;height:36px;background:#f5f8f5;font-size:18px;font-weight:700;color:#555;display:flex;align-items:center;justify-content:center}
+        .qty-box button:hover{background:#eaf5ee}
+        .qty-box span{padding:0 16px;font-size:15px;font-weight:700}
+        .action-btns{display:flex;gap:10px;margin:18px 0}
+        .btn-cart{flex:1;padding:14px;background:#e47911;color:#fff;border-radius:20px;font-size:15px;font-weight:700;transition:background .2s}
+        .btn-cart:hover{background:#c66a0e}
+        .btn-buy{flex:1;padding:14px;background:#2d8a4e;color:#fff;border-radius:20px;font-size:15px;font-weight:700;transition:background .2s}
+        .btn-buy:hover{background:#246e3e}
+        .btn-wish{padding:14px 20px;background:#fff;border:2px solid #e5e9e5;border-radius:20px;font-size:18px;transition:all .15s}
+        .btn-wish:hover,.btn-wish.active{border-color:#c0392b;color:#c0392b}
+
+        /* DETAILS TABS */
+        .details-section{max-width:1200px;margin:30px auto;padding:0 16px}
+        .tabs{display:flex;border-bottom:2px solid #e5e9e5;margin-bottom:20px}
+        .tab{padding:12px 24px;font-size:14px;font-weight:600;color:#888;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .15s}
+        .tab.active{color:#2d8a4e;border-bottom-color:#2d8a4e}
+        .tab-content{display:none}
+        .tab-content.active{display:block}
+
+        /* DESCRIPTION */
+        .desc-box{background:#fff;border-radius:10px;padding:24px}
+        .desc-box h3{font-size:18px;font-weight:700;margin-bottom:12px}
+        .desc-box p{font-size:14px;color:#555;margin-bottom:12px;line-height:1.7}
+        .desc-box .spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+        .desc-box .spec-item{display:flex;padding:8px 0;border-bottom:1px solid #f0f3f0;font-size:13px}
+        .desc-box .spec-item .s-label{width:140px;color:#888;font-weight:600;flex-shrink:0}
+        .desc-box .spec-item .s-val{color:#333;font-weight:500}
+
+        /* REVIEWS */
+        .reviews-box{background:#fff;border-radius:10px;padding:24px}
+        .reviews-box h3{font-size:18px;font-weight:700;margin-bottom:6px}
+        .reviews-summary{display:flex;align-items:center;gap:20px;margin-bottom:20px;flex-wrap:wrap}
+        .big-rating{text-align:center}
+        .big-rating .num{font-size:48px;font-weight:800;color:#0f1111;line-height:1}
+        .big-rating .stars{color:#c89a17;font-size:20px;margin-top:4px}
+        .big-rating .total{font-size:12px;color:#888;margin-top:2px}
+        .rating-bars{flex:1;min-width:200px}
+        .r-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:12px;color:#555}
+        .r-bar-row .bar-bg{flex:1;height:8px;background:#e5e9e5;border-radius:4px;overflow:hidden}
+        .r-bar-row .bar-fill{height:100%;background:#c89a17;border-radius:4px}
+        .review-card{border-top:1px solid #f0f3f0;padding:16px 0}
+        .review-card .rc-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+        .review-card .rc-avatar{width:32px;height:32px;background:#eaf5ee;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#2d8a4e}
+        .review-card .rc-name{font-size:13px;font-weight:600}
+        .review-card .rc-date{font-size:11px;color:#aaa;margin-left:auto}
+        .review-card .rc-stars{color:#c89a17;font-size:13px;margin-bottom:4px}
+        .review-card .rc-text{font-size:14px;color:#555;line-height:1.6}
+
+        /* RELATED */
+        .related-section{max-width:1200px;margin:30px auto;padding:0 16px 40px}
+        .related-section h3{font-size:20px;font-weight:700;margin-bottom:16px}
+        .related-scroll{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}
+        .r-card{min-width:170px;max-width:170px;background:#fff;border-radius:8px;padding:12px;flex-shrink:0;cursor:pointer;transition:transform .15s;border:1px solid #e5e9e5}
+        .r-card:hover{transform:translateY(-3px)}
+        .r-card .r-img{width:100%;height:140px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;overflow:hidden;border-radius:6px;background:#f5f8f5}
+        .r-card .r-img img{max-width:90%;max-height:90%;object-fit:contain}
+        .r-card .r-name{font-size:12px;color:#333;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px}
+        .r-card .r-price{font-size:16px;font-weight:700}
+
+        /* WA FLOAT */
+        .wa-float{position:fixed;bottom:20px;right:20px;z-index:999}
+        .wa-float .wa-btn{width:52px;height:52px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(37,211,102,.3)}
+        .wa-float svg{width:26px;height:26px;fill:#fff}
+
+        /* TOAST */
+        .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(70px);background:#0f1111;color:#fff;padding:12px 24px;border-radius:8px;font-size:13px;font-weight:500;z-index:6000;opacity:0;transition:transform .3s,opacity .3s;white-space:nowrap}
+        .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+        /* LOADING */
+        .loading{text-align:center;padding:80px 20px;color:#888;font-size:15px}
+        .spinner{width:36px;height:36px;border:3px solid #e5e9e5;border-top-color:#2d8a4e;border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 14px}
+        @keyframes spin{to{transform:rotate(360deg)}}
+
+        /* RESPONSIVE */
+        @media(max-width:768px){
+            .product-page{grid-template-columns:1fr}
+            .gallery{position:static}
+            .pi-title{font-size:20px}
+            .pi-price{font-size:26px}
+            .action-btns{flex-wrap:wrap}
+            .desc-box .spec-grid{grid-template-columns:1fr}
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-inner">
+        <a href="index.html" class="logo">Shop<span>Vibe</span></a>
+        <div class="search-w">
+            <input type="text" placeholder="Search ShopVibe" id="searchInput">
+            <button onclick="var q=document.getElementById('searchInput').value;if(q)window.location='index.html?search='+encodeURIComponent(q)"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg></button>
+        </div>
+        <div class="h-links">
+            <a href="index.html">Home</a>
+            <a href="index.html" onclick="localStorage.setItem('sv_openCart','1')">🛒 Cart</a>
+        </div>
+    </div>
+</div>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+    <a href="index.html">Home</a> › <span id="breadCat">Category</span> › <span id="breadName">Product</span>
+</div>
+
+<!-- LOADING -->
+<div class="loading" id="loadingState">
+    <div class="spinner"></div>
+    Loading product...
+</div>
+
+<!-- PRODUCT PAGE -->
+<div class="product-page" id="productPage" style="display:none">
+    <!-- LEFT: GALLERY -->
+    <div class="gallery">
+        <div class="main-img" id="mainImg"></div>
+        <div class="thumbs" id="thumbs"></div>
+    </div>
+
+    <!-- RIGHT: INFO -->
+    <div class="product-info">
+        <div class="pi-brand" id="piBrand"></div>
+        <h1 class="pi-title" id="piTitle"></h1>
+        <div class="pi-rating">
+            <span class="stars" id="piStars"></span>
+            <span class="count" id="piReviewCount"></span>
+            <span class="stock" id="piStock"></span>
+        </div>
+        <div class="pi-divider"></div>
+        <div class="pi-price-box">
+            <div class="pi-discount-tag" id="piDiscountTag"></div>
+            <div>
+                <span class="pi-price" id="piPrice"></span>
+                <span class="pi-old-price" id="piOldPrice"></span>
+            </div>
+            <div class="pi-savings" id="piSavings"></div>
+        </div>
+        <div class="pi-delivery">🚚 <strong>Free delivery</strong> on orders over ₦25,000 · Ships in 3-5 business days</div>
+
+        <!-- COLOR OPTIONS -->
+        <div class="option-section" id="colorSection" style="display:none">
+            <label>Color</label>
+            <div class="color-opts" id="colorOpts"></div>
+        </div>
+
+        <!-- SIZE OPTIONS -->
+        <div class="option-section" id="sizeSection" style="display:none">
+            <label>Size</label>
+            <div class="size-opts" id="sizeOpts"></div>
+        </div>
+
+        <!-- QUANTITY -->
+        <div class="qty-row">
+            <label>Qty:</label>
+            <div class="qty-box">
+                <button onclick="changeDetailQty(-1)">−</button>
+                <span id="detailQty">1</span>
+                <button onclick="changeDetailQty(1)">+</button>
+            </div>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="action-btns">
+            <button class="btn-cart" onclick="addProductToCart()">🛒 Add to Cart</button>
+            <button class="btn-buy" onclick="addProductToCart();window.location='index.html'">⚡ Buy Now</button>
+            <button class="btn-wish" id="wishBtn" onclick="this.classList.toggle('active')">♡</button>
+        </div>
+
+        <div class="pi-divider"></div>
+
+        <!-- QUICK SPECS -->
+        <div style="font-size:13px;color:#555">
+            <div style="margin-bottom:6px">🔒 <strong>Secure payment</strong> — Card, Mastercard, Visa, Verve, Bank Transfer</div>
+            <div style="margin-bottom:6px">🔄 <strong id="piReturn">7-day return policy</strong></div>
+            <div>🛡️ <strong id="piWarranty">Warranty included</strong></div>
+        </div>
+    </div>
+</div>
+
+<!-- DETAILS TABS -->
+<div class="details-section" id="detailsSection" style="display:none">
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('desc',this)">Description</div>
+        <div class="tab" onclick="switchTab('reviews',this)">Reviews</div>
+    </div>
+
+    <!-- DESCRIPTION TAB -->
+    <div class="tab-content active" id="tabDesc">
+        <div class="desc-box">
+            <h3>Product Description</h3>
+            <p id="descText"></p>
+            <div class="spec-grid" id="specGrid"></div>
+        </div>
+    </div>
+
+    <!-- REVIEWS TAB -->
+    <div class="tab-content" id="tabReviews">
+        <div class="reviews-box">
+            <h3>Customer Reviews</h3>
+            <div class="reviews-summary">
+                <div class="big-rating">
+                    <div class="num" id="bigRating">0</div>
+                    <div class="stars" id="bigStars"></div>
+                    <div class="total" id="bigTotal">0 reviews</div>
+                </div>
+                <div class="rating-bars" id="ratingBars"></div>
+            </div>
+            <div id="reviewsList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- RELATED PRODUCTS -->
+<div class="related-section" id="relatedSection" style="display:none">
+    <h3>You May Also Like</h3>
+    <div class="related-scroll" id="relatedGrid"></div>
+</div>
+
+<!-- WA FLOAT -->
+<a href="https://wa.me/2349076029459?text=Hi%20ShopVibe!%20I%20need%20help%20with%20a%20product." class="wa-float" target="_blank"><div class="wa-btn"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></div></a>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+    var USD_TO_NGN = 1600;
+    var currentProduct = null;
+    var detailQty = 1;
+
+    function formatNaira(n){ return '₦' + n.toLocaleString('en-NG') }
+    function showToast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show') },2500) }
+    function starsStr(r){ var f=Math.floor(r),h=r%1>=.5?1:0; return '★'.repeat(f)+(h?'½':'')+'☆'.repeat(5-f-h) }
+
+    // Get product ID from URL
+    var params = new URLSearchParams(window.location.search);
+    var productId = params.get('id');
+
+    if(!productId){
+        document.getElementById('loadingState').innerHTML = '<p>No product selected. <a href="index.html" style="color:#2d8a4e;font-weight:600">Go back to shop</a></p>';
+    } else {
+        loadProduct(productId);
+    }
+
+    function loadProduct(id){
+        fetch('https://dummyjson.com/products/' + id)
+        .then(function(r){ return r.json() })
+        .then(function(p){
+            if(p.message){ throw new Error(p.message); }
+            currentProduct = p;
+            renderProduct(p);
+            loadRelated(p.category);
+        })
+        .catch(function(err){
+            document.getElementById('loadingState').innerHTML = '<p>Product not found. <a href="index.html" style="color:#2d8a4e;font-weight:600">Go back to shop</a></p>';
+        });
+    }
+
+    function renderProduct(p){
+        var nairaPrice = Math.round(p.price * USD_TO_NGN / 100) * 100;
+        var originalPrice = Math.round(nairaPrice / (1 - p.discountPercentage/100) / 100) * 100;
+        var savings = originalPrice - nairaPrice;
+        var disc = Math.round(p.discountPercentage);
+
+        // Title
+        document.title = p.title + ' — ShopVibe';
+        document.getElementById('breadCat').textContent = p.category;
+        document.getElementById('breadName').textContent = p.title;
+        document.getElementById('piBrand').textContent = p.brand || p.category;
+        document.getElementById('piTitle').textContent = p.title;
+
+        // Rating
+        document.getElementById('piStars').textContent = starsStr(p.rating);
+        document.getElementById('piReviewCount').textContent = p.reviews.length + ' reviews';
+        var stockEl = document.getElementById('piStock');
+        if(p.stock > 20){ stockEl.textContent = 'In Stock'; stockEl.className = 'stock in'; }
+        else if(p.stock > 0){ stockEl.textContent = 'Only ' + p.stock + ' left!'; stockEl.className = 'stock low'; }
+        else { stockEl.textContent = 'Out of Stock'; stockEl.className = 'stock low'; }
+
+        // Price
+        if(disc > 5) document.getElementById('piDiscountTag').textContent = disc + '% OFF';
+        else document.getElementById('piDiscountTag').style.display = 'none';
+        document.getElementById('piPrice').innerHTML = '<span class="sym">₦</span>' + nairaPrice.toLocaleString();
+        document.getElementById('piOldPrice').textContent = '₦' + originalPrice.toLocaleString();
+        document.getElementById('piSavings').textContent = 'You save ' + formatNaira(savings);
+
+        // Return & warranty
+        document.getElementById('piReturn').textContent = p.returnPolicy || '7-day return policy';
+        document.getElementById('piWarranty').textContent = p.warrantyInformation || 'Warranty included';
+
+        // Images
+        var allImages = p.images && p.images.length ? p.images : [p.thumbnail];
+        if(p.thumbnail && allImages.indexOf(p.thumbnail) === -1) allImages.unshift(p.thumbnail);
+        setMainImage(allImages[0]);
+        var thumbsHtml = allImages.map(function(img, i){
+            return '<div class="th '+(i===0?'active':'')+'" onclick="setMainImage(\''+img+'\');selectThumb(this)"><img src="'+img+'" alt=""></div>';
+        }).join('');
+        document.getElementById('thumbs').innerHTML = thumbsHtml;
+
+        // Color options (generate from category)
+        var colors = generateColors(p.category);
+        if(colors.length){
+            document.getElementById('colorSection').style.display = 'block';
+            document.getElementById('colorOpts').innerHTML = colors.map(function(c,i){
+                return '<div class="color-opt '+(i===0?'sel':'')+'" style="background:'+c+'" onclick="selectColor(this)" title="'+c+'"></div>';
+            }).join('');
+        }
+
+        // Size options (for clothing/shoes)
+        var sizes = generateSizes(p.category);
+        if(sizes.length){
+            document.getElementById('sizeSection').style.display = 'block';
+            document.getElementById('sizeOpts').innerHTML = sizes.map(function(s,i){
+                return '<div class="size-opt '+(i===0?'sel':'')+'" onclick="selectSize(this)">'+s+'</div>';
+            }).join('');
+        }
+
+        // Description tab
+        document.getElementById('descText').textContent = p.description;
+        var specs = [];
+        if(p.brand) specs.push({l:'Brand',v:p.brand});
+        specs.push({l:'Category',v:p.category});
+        if(p.sku) specs.push({l:'SKU',v:p.sku});
+        if(p.weight) specs.push({l:'Weight',v:p.weight + ' g'});
+        if(p.dimensions) specs.push({l:'Dimensions',v:p.dimensions.width+'×'+p.dimensions.height+'×'+p.dimensions.depth+' cm'});
+        if(p.warrantyInformation) specs.push({l:'Warranty',v:p.warrantyInformation});
+        if(p.shippingInformation) specs.push({l:'Shipping',v:p.shippingInformation});
+        if(p.returnPolicy) specs.push({l:'Returns',v:p.returnPolicy});
+        specs.push({l:'Min Order',v:p.minimumOrderQuantity || 1});
+        document.getElementById('specGrid').innerHTML = specs.map(function(s){
+            return '<div class="spec-item"><span class="s-label">'+s.l+'</span><span class="s-val">'+s.v+'</span></div>';
+        }).join('');
+
+        // Reviews tab
+        document.getElementById('bigRating').textContent = p.rating.toFixed(1);
+        document.getElementById('bigStars').textContent = starsStr(p.rating);
+        document.getElementById('bigTotal').textContent = p.reviews.length + ' reviews';
+
+        // Rating distribution
+        var dist = [0,0,0,0,0];
+        p.reviews.forEach(function(r){ if(r.rating>=1&&r.rating<=5) dist[r.rating-1]++; });
+        var maxDist = Math.max.apply(null, dist) || 1;
+        var barsHtml = '';
+        for(var i=4;i>=0;i--){
+            var pct = Math.round(dist[i]/maxDist*100);
+            barsHtml += '<div class="r-bar-row"><span>'+(i+1)+'★</span><div class="bar-bg"><div class="bar-fill" style="width:'+pct+'%"></div></div><span>'+dist[i]+'</span></div>';
+        }
+        document.getElementById('ratingBars').innerHTML = barsHtml;
+
+        // Individual reviews
+        document.getElementById('reviewsList').innerHTML = p.reviews.map(function(r){
+            var initials = r.reviewerName.split(' ').map(function(x){return x[0]}).join('').toUpperCase();
+            var date = new Date(r.date).toLocaleDateString('en-NG',{year:'numeric',month:'short',day:'numeric'});
+            return '<div class="review-card"><div class="rc-head"><div class="rc-avatar">'+initials+'</div><span class="rc-name">'+r.reviewerName+'</span><span class="rc-date">'+date+'</span></div><div class="rc-stars">'+starsStr(r.rating)+'</div><div class="rc-text">'+r.comment+'</div></div>';
+        }).join('');
+
+        // Store product data for cart
+        currentProduct._nairaPrice = nairaPrice;
+        currentProduct._originalPrice = originalPrice;
+
+        // Show page
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('productPage').style.display = 'grid';
+        document.getElementById('detailsSection').style.display = 'block';
+    }
+
+    function generateColors(cat){
+        var fashionCats = ['womens-dresses','tops','mens-shirts','womens-shoes','mens-shoes'];
+        if(fashionCats.indexOf(cat) > -1) return ['#1a1a1a','#fff','#c0392b','#2d8a4e','#2c3e50','#e47911'];
+        if(cat==='smartphones'||cat==='laptops'||cat==='tablets') return ['#1a1a1a','#c0c0c0','#e8e8e8','#2c3e50'];
+        return [];
+    }
+    function generateSizes(cat){
+        var clothingCats = ['womens-dresses','tops','mens-shirts'];
+        if(clothingCats.indexOf(cat) > -1) return ['XS','S','M','L','XL','XXL'];
+        var shoeCats = ['womens-shoes','mens-shoes'];
+        if(shoeCats.indexOf(cat) > -1) return ['38','39','40','41','42','43','44'];
+        return [];
+    }
+
+    function setMainImage(src){
+        document.getElementById('mainImg').innerHTML = '<img src="'+src+'" alt="Product" onerror="this.style.display=\'none\'">';
+    }
+    function selectThumb(el){
+        document.querySelectorAll('.thumbs .th').forEach(function(t){t.classList.remove('active')});
+        el.classList.add('active');
+    }
+    function selectColor(el){
+        document.querySelectorAll('.color-opt').forEach(function(c){c.classList.remove('sel')});
+        el.classList.add('sel');
+    }
+    function selectSize(el){
+        document.querySelectorAll('.size-opt').forEach(function(s){s.classList.remove('sel')});
+        el.classList.add('sel');
+    }
+    function changeDetailQty(d){
+        detailQty = Math.max(1, detailQty + d);
+        document.getElementById('detailQty').textContent = detailQty;
+    }
+    function switchTab(tabId, el){
+        document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+        document.querySelectorAll('.tab-content').forEach(function(t){t.classList.remove('active')});
+        el.classList.add('active');
+        document.getElementById('tab' + tabId.charAt(0).toUpperCase() + tabId.slice(1)).classList.add('active');
+    }
+
+    function addProductToCart(){
+        if(!currentProduct) return;
+        // Store in localStorage for main page to pick up
+        var cartData = JSON.parse(localStorage.getItem('sv_cart') || '[]');
+        var existing = null;
+        for(var i=0;i<cartData.length;i++){
+            if(cartData[i].id === currentProduct.id){ existing = cartData[i]; break; }
+        }
+        if(existing){ existing.qty += detailQty; }
+        else {
+            cartData.push({
+                id: currentProduct.id,
+                name: currentProduct.title,
+                brand: currentProduct.brand || currentProduct.category,
+                price: currentProduct._nairaPrice,
+                qty: detailQty,
+                thumbnail: currentProduct.thumbnail
+            });
+        }
+        localStorage.setItem('sv_cart', JSON.stringify(cartData));
+        showToast('✓ ' + currentProduct.title + ' added to cart!');
+    }
+
+    function loadRelated(category){
+        fetch('https://dummyjson.com/products/category/' + category + '?limit=10&select=id,title,price,thumbnail')
+        .then(function(r){ return r.json() })
+        .then(function(data){
+            var related = data.products.filter(function(p){ return p.id !== currentProduct.id });
+            if(!related.length) return;
+            document.getElementById('relatedSection').style.display = 'block';
+            document.getElementById('relatedGrid').innerHTML = related.map(function(p){
+                var np = Math.round(p.price * USD_TO_NGN / 100) * 100;
+                return '<a href="product.html?id='+p.id+'" class="r-card"><div class="r-img"><img src="'+p.thumbnail+'" alt="'+p.title+'"></div><div class="r-name">'+p.title+'</div><div class="r-price">₦'+np.toLocaleString()+'</div></a>';
+            }).join('');
+        });
+    }
+</script>
+</body>
+</html>
