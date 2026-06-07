@@ -39,6 +39,39 @@
         .footer a { color: #3dae6f; }
         @media (max-width: 768px) { .perks { grid-template-columns: 1fr; } }
     </style>
+
+    <style>
+        :root{--bg:#f5f6f5;--card:#fff;--text:#1a1a1a;--text2:#444;--text3:#888;--border:#e5e9e5}
+        [data-theme="dark"]{--bg:#121212;--card:#1e1e1e;--text:#e0e0e0;--text2:#aaa;--text3:#777;--border:#333}
+        body{background:var(--bg)!important;color:var(--text)!important;transition:background .3s,color .3s}
+        [data-theme="dark"] .topbar,[data-theme="dark"] .header{background:#0a1f12!important}
+        [data-theme="dark"] .page-hero{background:linear-gradient(135deg,#0a1f12,#14291e)!important}
+        [data-theme="dark"] .content h2{color:var(--text)!important;border-color:var(--border)!important}
+        [data-theme="dark"] .content h3{color:#3dae6f!important}
+        [data-theme="dark"] .content p,[data-theme="dark"] .content li{color:var(--text2)!important}
+        [data-theme="dark"] .content a{color:#3dae6f!important}
+        [data-theme="dark"] .update-date{background:rgba(45,138,78,.12)!important}
+        [data-theme="dark"] .stat,[data-theme="dark"] .faq-item,[data-theme="dark"] .help-card,[data-theme="dark"] .value-card,[data-theme="dark"] .perk,[data-theme="dark"] .job-card,[data-theme="dark"] .blog-card,[data-theme="dark"] .feature-card{background:var(--card)!important;border-color:var(--border)!important}
+        [data-theme="dark"] .faq-q{color:var(--text)!important}
+        [data-theme="dark"] .faq-a{color:var(--text2)!important}
+        [data-theme="dark"] .help-card h3,[data-theme="dark"] .value-card h3,[data-theme="dark"] .job-card h3,[data-theme="dark"] .blog-card h3{color:var(--text)!important}
+        [data-theme="dark"] .help-card p,[data-theme="dark"] .value-card p,[data-theme="dark"] .perk p,[data-theme="dark"] .job-card p,[data-theme="dark"] .blog-card p{color:var(--text3)!important}
+        [data-theme="dark"] .stat .num{color:#3dae6f!important}
+        [data-theme="dark"] .stat .label{color:var(--text3)!important}
+        [data-theme="dark"] .contact-bar,[data-theme="dark"] .cta-box{background:linear-gradient(135deg,#1a3a28,#2d8a4e)!important}
+        [data-theme="dark"] .blog-thumb{background:rgba(45,138,78,.1)!important}
+        [data-theme="dark"] .blog-body{background:var(--card)!important}
+        [data-theme="dark"] .blog-tag{background:rgba(45,138,78,.15)!important}
+        [data-theme="dark"] .blog-meta{color:var(--text3)!important}
+        [data-theme="dark"] .job-meta span{color:var(--text3)!important}
+        [data-theme="dark"] .perk h4{color:var(--text)!important}
+        [data-theme="dark"] .perk .icon{filter:grayscale(0)}
+        [data-theme="dark"] .wa-btn,.apply-btn{background:#2d8a4e!important}
+        [data-theme="dark"] .footer{background:#0a1a10!important}
+        [data-theme="dark"] .back-link{color:#3dae6f!important}
+    </style>
+    <script>(function(){var t=localStorage.getItem("sv_theme");if(t==="dark")document.documentElement.setAttribute("data-theme","dark")})()</script>
+
 </head>
 <body>
     <div class="topbar">🛒 ShopVibe Nigeria — Shop Smart, Live Better 🇳🇬</div>
